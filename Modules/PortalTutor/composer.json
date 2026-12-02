@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/portaltutor",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\PortalTutor\\": "app/",
+            "Modules\\PortalTutor\\Database\\Factories\\": "database/factories/",
+            "Modules\\PortalTutor\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\PortalTutor\\Tests\\": "tests/"
+        }
+    }
+}

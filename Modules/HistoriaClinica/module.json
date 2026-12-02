@@ -1,0 +1,11 @@
+{
+    "name": "HistoriaClinica",
+    "alias": "historiaclinica",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\HistoriaClinica\\Providers\\HistoriaClinicaServiceProvider"
+    ],
+    "files": []
+}

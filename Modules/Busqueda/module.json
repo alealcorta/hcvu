@@ -1,0 +1,11 @@
+{
+    "name": "Busqueda",
+    "alias": "busqueda",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Busqueda\\Providers\\BusquedaServiceProvider"
+    ],
+    "files": []
+}

@@ -1,0 +1,11 @@
+{
+    "name": "Vacunacion",
+    "alias": "vacunacion",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Vacunacion\\Providers\\VacunacionServiceProvider"
+    ],
+    "files": []
+}

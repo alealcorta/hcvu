@@ -1,0 +1,11 @@
+{
+    "name": "PortalTutor",
+    "alias": "portaltutor",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\PortalTutor\\Providers\\PortalTutorServiceProvider"
+    ],
+    "files": []
+}

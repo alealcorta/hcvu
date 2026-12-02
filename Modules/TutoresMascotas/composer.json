@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/tutoresmascotas",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\TutoresMascotas\\": "app/",
+            "Modules\\TutoresMascotas\\Database\\Factories\\": "database/factories/",
+            "Modules\\TutoresMascotas\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\TutoresMascotas\\Tests\\": "tests/"
+        }
+    }
+}

@@ -1,0 +1,11 @@
+{
+    "name": "TutoresMascotas",
+    "alias": "tutoresmascotas",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\TutoresMascotas\\Providers\\TutoresMascotasServiceProvider"
+    ],
+    "files": []
+}

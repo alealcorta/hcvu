@@ -1,0 +1,11 @@
+{
+    "name": "Accesos",
+    "alias": "accesos",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Accesos\\Providers\\AccesosServiceProvider"
+    ],
+    "files": []
+}

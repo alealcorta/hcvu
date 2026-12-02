@@ -1,0 +1,11 @@
+{
+    "name": "Adjuntos",
+    "alias": "adjuntos",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Adjuntos\\Providers\\AdjuntosServiceProvider"
+    ],
+    "files": []
+}

@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/accesos",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Accesos\\": "app/",
+            "Modules\\Accesos\\Database\\Factories\\": "database/factories/",
+            "Modules\\Accesos\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Accesos\\Tests\\": "tests/"
+        }
+    }
+}

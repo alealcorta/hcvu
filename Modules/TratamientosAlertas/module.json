@@ -1,0 +1,11 @@
+{
+    "name": "TratamientosAlertas",
+    "alias": "tratamientosalertas",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\TratamientosAlertas\\Providers\\TratamientosAlertasServiceProvider"
+    ],
+    "files": []
+}

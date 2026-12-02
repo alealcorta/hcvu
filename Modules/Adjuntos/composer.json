@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/adjuntos",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Adjuntos\\": "app/",
+            "Modules\\Adjuntos\\Database\\Factories\\": "database/factories/",
+            "Modules\\Adjuntos\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Adjuntos\\Tests\\": "tests/"
+        }
+    }
+}

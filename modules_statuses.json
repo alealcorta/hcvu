@@ -1,0 +1,13 @@
+{
+    "Auth": true,
+    "Administracion": true,
+    "TutoresMascotas": true,
+    "Busqueda": true,
+    "Accesos": true,
+    "HistoriaClinica": true,
+    "TratamientosAlertas": true,
+    "Vacunacion": true,
+    "Adjuntos": true,
+    "PortalTutor": true,
+    "Api": true
+}
