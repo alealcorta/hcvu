@@ -1,0 +1,42 @@
+/* Estilos propios de HCVU (lo demás lo da Vuetify) */
+
+/* Tipografía del sistema: Inter, incluida en el proyecto (@fontsource-variable/inter) */
+.v-application,
+.v-application [class*='text-'] {
+    font-family: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+}
+
+.font-weight-semibold {
+    font-weight: 600 !important;
+}
+
+/* Pantallas sin sesión (login, registro, recuperar contraseña) */
+.pantalla-invitado {
+    min-height: 100vh;
+}
+
+.panel-marca {
+    background:
+        radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.12) 0, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(45, 212, 191, 0.22) 0, transparent 45%),
+        linear-gradient(145deg, #0F766E 0%, #134E4A 100%);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Huellas decorativas de fondo */
+.panel-marca .huella {
+    position: absolute;
+    color: rgba(255, 255, 255, 0.07);
+    pointer-events: none;
+}
+
+.panel-marca .beneficio-icono {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.formulario-invitado {
+    width: 100%;
+    max-width: 420px;
+}
