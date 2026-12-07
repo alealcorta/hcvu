@@ -40,18 +40,18 @@ git clone https://github.com/alealcorta/hcvu.git
 cd hcvu
 ```
 
-### 2. Crear la base de datos
+### 2. Crear las bases de datos
 
-En Navicat, DBeaver o `psql`, conectado al PostgreSQL 16, creá una base vacía:
+En Navicat, DBeaver o `psql`, conectado al PostgreSQL 16, creá dos bases vacías (encoding `UTF8`, owner `postgres`):
 
-- Nombre: `hcvu`
-- Encoding: `UTF8`
-- Owner: `postgres`
+- `hcvu`: la de la aplicación.
+- `hcvu_test`: la usan los tests, que la vacían y la vuelven a crear en cada corrida.
 
 Con `psql`:
 
 ```bash
 psql -U postgres -p 5432 -c "CREATE DATABASE hcvu ENCODING 'UTF8';"
+psql -U postgres -p 5432 -c "CREATE DATABASE hcvu_test ENCODING 'UTF8';"
 ```
 
 (Usá `-p 5433` si instalaste la 16 en ese puerto.)
@@ -110,7 +110,7 @@ php artisan migrate:fresh --seed   # borra y vuelve a crear la base local
 
 | Comando | Para qué |
 |---|---|
-| `php artisan test` | Correr los tests |
+| `php artisan test` | Correr los tests (usan la base `hcvu_test`) |
 | `php artisan test --coverage` | Tests con cobertura (meta: 70 %) |
 | `php artisan migrate:fresh --seed` | Volver a crear la base desde cero |
 | `php artisan module:list` | Ver los módulos |
@@ -171,7 +171,7 @@ Siempre en minúscula con guiones y con etiqueta de cierre (nunca `<buscar-pacie
 | `could not find driver` | Falta habilitar `pdo_pgsql` en el `php.ini` |
 | `error de sintaxis en o cerca de «FUNCTION»` | Laravel se está conectando a un PostgreSQL anterior al 11. Revisá que `DB_PORT` apunte al 16 |
 | `password authentication failed for user "postgres"` | `DB_PASSWORD` no coincide con la contraseña del PostgreSQL al que apunta `DB_PORT` |
-| `database "hcvu" does not exist` | Falta crear la base (paso 2) |
+| `database "hcvu" does not exist` o `database "hcvu_test" does not exist` | Falta crear esa base (paso 2) |
 | `No application encryption key has been specified` | Falta `php artisan key:generate` |
 | `Vite manifest not found` | Falta `npm install` o no está corriendo `npm run dev` |
 | `Class "Modules\...\..." not found` | Correr `composer dump-autoload` |
