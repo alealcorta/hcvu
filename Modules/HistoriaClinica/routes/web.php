@@ -3,4 +3,6 @@
 use Illuminate\Support\Facades\Route;
 use Modules\HistoriaClinica\Http\Controllers\HistoriaClinicaController;
 
-Route::resource('historiaclinicas', HistoriaClinicaController::class)->names('historiaclinica');
+Route::middleware(["auth"])->group(function () {
+    Route::resource('historiaclinicas', HistoriaClinicaController::class)->names('historiaclinica');
+});
