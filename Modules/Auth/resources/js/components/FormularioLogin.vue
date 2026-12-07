@@ -7,6 +7,7 @@ const props = defineProps({
     action: { type: String, required: true },
     csrf: { type: String, required: true },
     urlRegistro: { type: String, default: '' },
+    urlOlvide: { type: String, default: '' },
     emailAnterior: { type: String, default: '' },
     estado: { type: String, default: '' },
     errores: { type: [Object, Array], default: () => ({}) },
@@ -61,7 +62,10 @@ const error = (campo) => (Array.isArray(props.errores) ? [] : props.errores[camp
                     :error-messages="error('password')"
                 ></v-text-field>
 
-                <v-checkbox v-model="recordar" label="Mantener la sesión iniciada" density="compact" hide-details></v-checkbox>
+                <div class="d-flex align-center justify-space-between flex-wrap">
+                    <v-checkbox v-model="recordar" label="Mantener la sesión iniciada" density="compact" hide-details></v-checkbox>
+                    <a v-if="urlOlvide" :href="urlOlvide" class="text-body-2 text-primary">¿Olvidaste tu contraseña?</a>
+                </div>
 
                 <v-btn type="submit" color="primary" size="large" block class="mt-4" :loading="enviando">
                     Ingresar

@@ -15,7 +15,9 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Fortify;
+use Modules\Auth\Http\Responses\EnlaceRecuperacionNoEnviadoResponse;
 
 class FortifyServiceProvider extends ServiceProvider
 {
@@ -24,7 +26,11 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Recuperar contraseña: no revelar si un email tiene cuenta
+        $this->app->bind(
+            FailedPasswordResetLinkRequestResponse::class,
+            fn ($app, array $parametros) => new EnlaceRecuperacionNoEnviadoResponse($parametros['status']),
+        );
     }
 
     /**
@@ -41,6 +47,8 @@ class FortifyServiceProvider extends ServiceProvider
         // Vistas del módulo Auth
         Fortify::loginView(fn () => view('auth::login'));
         Fortify::registerView(fn () => view('auth::register'));
+        Fortify::requestPasswordResetLinkView(fn () => view('auth::forgot-password'));
+        Fortify::resetPasswordView(fn ($request) => view('auth::reset-password', ['request' => $request]));
 
         // Las cuentas dadas de baja (users.activo = false) no pueden ingresar
         Fortify::authenticateUsing(function (Request $request) {

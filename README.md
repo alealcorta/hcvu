@@ -120,7 +120,9 @@ php artisan migrate:fresh --seed   # borra y vuelve a crear la base local
 Rutas de desarrollo:
 
 - `/api/documentation`: documentación de la API (Swagger)
-- `/logs`: visor de logs
+- `/logs`: visor de logs (pide iniciar sesión)
+
+**Mails en desarrollo:** no se envían. Con `MAIL_MAILER=log` quedan escritos en `storage/logs/laravel.log`, también visibles en `/logs`. Por ejemplo, el enlace de "¿Olvidaste tu contraseña?" se copia de ahí.
 
 ## Estructura
 
