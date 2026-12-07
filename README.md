@@ -157,6 +157,14 @@ Un archivo `Modules/Busqueda/resources/js/components/BuscarPaciente.vue` se usa 
 
 Siempre en minúscula con guiones y con etiqueta de cierre (nunca `<buscar-paciente />`), porque Blade arma el HTML antes que Vue.
 
+**Datos cargados por usuarios en Blade:** Vue compila el HTML que arma Blade, así que un texto con `{{ ... }}` (por ejemplo, un nombre) se ejecutaría como código de Vue. Blade escapa el HTML pero no las llaves. Cuando muestres un dato de la base como texto dentro de `#app`, envolvelo en `v-pre`:
+
+```blade
+Hola, <span v-pre>{{ $usuario->name }}</span>
+```
+
+Dentro de un atributo sin `:` (por ejemplo `title="{{ $usuario->email }}"`) no hace falta, porque Vue no interpreta las llaves ahí.
+
 ## Reglas de la base de datos
 
 - Los triggers solo permiten `INSERT` en el registro clínico.
