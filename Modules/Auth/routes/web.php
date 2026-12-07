@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Auth\Http\Controllers\AuthController;
 
-Route::middleware(["auth"])->group(function () {
-    Route::resource('auths', AuthController::class)->names('auth');
+/*
+| Rutas web del módulo Auth. Todas piden sesión.
+| Para restringir por permiso: ->middleware('permission:nombre.permiso') (ver RolesYPermisosSeeder).
+*/
+
+Route::middleware(['auth'])->group(function () {
+    //
 });

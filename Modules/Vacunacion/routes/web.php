@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Vacunacion\Http\Controllers\VacunacionController;
 
-Route::middleware(["auth"])->group(function () {
-    Route::resource('vacunacions', VacunacionController::class)->names('vacunacion');
+/*
+| Rutas web del módulo Vacunacion. Todas piden sesión.
+| Para restringir por permiso: ->middleware('permission:nombre.permiso') (ver RolesYPermisosSeeder).
+*/
+
+Route::middleware(['auth'])->group(function () {
+    //
 });

@@ -7,6 +7,7 @@ Route::get('/', fn () => view('inicio', ['usuario' => auth()->user()]))
     ->middleware('auth')
     ->name('inicio');
 
-// Visor de logs: requiere sesión. Cuando estén los roles, restringirlo al administrador.
+// Visor de logs: solo el administrador (permiso logs.ver)
 Route::get('logs', [\Rap2hpoutre\LaravelLogViewer\LogViewerController::class, 'index'])
-    ->middleware('auth');
+    ->middleware(['auth', 'permission:logs.ver'])
+    ->name('logs');

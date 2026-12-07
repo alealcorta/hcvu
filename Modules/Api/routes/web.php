@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Api\Http\Controllers\ApiController;
 
-Route::middleware(["auth"])->group(function () {
-    Route::resource('apis', ApiController::class)->names('api');
+/*
+| Rutas web del módulo Api. Todas piden sesión.
+| Para restringir por permiso: ->middleware('permission:nombre.permiso') (ver RolesYPermisosSeeder).
+*/
+
+Route::middleware(['auth'])->group(function () {
+    //
 });

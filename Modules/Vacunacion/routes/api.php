@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Vacunacion\Http\Controllers\VacunacionController;
+
+/*
+| API del módulo Vacunacion: quedan en /api/v1/... y piden token de Sanctum.
+| En los recursos clínicos solo se exponen GET y POST (entrega, módulo 11).
+*/
 
 Route::middleware(['auth:sanctum'])->prefix('v1')->group(function () {
-    Route::apiResource('vacunacions', VacunacionController::class)->names('vacunacion');
+    //
 });

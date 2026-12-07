@@ -82,8 +82,21 @@ php artisan migrate:fresh --seed
 npm install
 ```
 
-`migrate:fresh --seed` carga el esquema completo (tablas, triggers, funciones y vistas) desde `database/sql/hcvu_schema.sql` y crea un usuario de prueba (`test@example.com`, contraseña `password`). Si cargó bien, en el esquema `public` quedan 39 tablas, 6 vistas, 27 funciones y 81 triggers.
+`migrate:fresh --seed` carga el esquema completo (tablas, triggers, funciones y vistas) desde `database/sql/hcvu_schema.sql` y carga catálogos, roles y datos de prueba (ver [Cuentas de prueba](#cuentas-de-prueba)). Si cargó bien, en el esquema `public` quedan 39 tablas, 6 vistas, 27 funciones y 81 triggers.
 
+## Cuentas de prueba
+
+`migrate:fresh --seed` crea estas cuentas (contraseña de todas: `password`):
+
+| Email | Rol | Para probar |
+|---|---|---|
+| `admin@hcvu.test` | administrador | Administración interna, logs. No ve historias clínicas |
+| `veterinaria@hcvu.test` | veterinario | Laura Gómez, matrícula validada, atiende en Veterinaria San Martín |
+| `veterinario@hcvu.test` | veterinario | Diego Fernández, matrícula validada, atiende en Clínica del Parque |
+| `pendiente@hcvu.test` | veterinario | Martín Ruiz, matrícula sin validar: no puede cargar nada |
+| `tutor@hcvu.test` | tutor | Ana Pérez (DNI 30111222), con Luna (perra, con historia clínica) y Michi (gato) |
+
+También hay un tutor **sin cuenta**, Carlos López (DNI 28333444), cargado por un veterinario, con su perro Rocky: sirve para probar la vinculación cuando se registra. Los datos están en `database/seeders/DatosDePruebaSeeder.php` y no se cargan en producción.
 ## Levantar el proyecto (todos los días)
 
 En dos terminales, dentro de la carpeta del proyecto:
@@ -139,12 +152,49 @@ Cada módulo tiene sus controladores, requests, servicios, policies, rutas (`rou
 
 Lo compartido queda fuera de los módulos:
 
-- `app/Models/`: modelos Eloquent (las tablas se cruzan entre módulos).
-- `resources/views/layouts/`: layout con menú lateral.
+- `app/Models/`: modelos Eloquent de todas las tablas, con sus relaciones (las tablas se cruzan entre módulos). Ver [Modelos](#modelos).
+- `app/Enums/Rol.php` y `database/seeders/RolesYPermisosSeeder.php`: roles y permisos. Ver [Roles y permisos](#roles-y-permisos).
+- `resources/views/layouts/`: layouts (`app` con menú lateral, `guest` para las pantallas sin sesión) y el menú.
+- `database/seeders/`: catálogos (`CatalogosSeeder`), roles (`RolesYPermisosSeeder`) y datos de prueba (`DatosDePruebaSeeder`).
 - `resources/js/app.js`: monta Vue + Vuetify una sola vez y registra automáticamente todos los `.vue` de `Modules/*/resources/js/components/`.
 - `database/sql/hcvu_schema.sql`: el esquema de la base. Lo carga la migración `0001_01_01_000003_crear_esquema_hcvu.php`.
 
-Para crear un módulo nuevo: `php artisan module:make Nombre` y después `composer dump-autoload`.
+Para crear un módulo nuevo: `php artisan module:make Nombre` y después `composer dump-autoload`. Sale con las rutas vacías y protegidas (plantillas en `stubs/nwidart-stubs`).
+
+### Menú lateral
+
+Cada módulo agrega sus entradas en `Modules/<Modulo>/resources/views/menu.blade.php`; el layout las incluye solo, en el orden de la entrega (`priority` en `module.json`). Así nadie toca el menú de otro módulo. Las entradas se muestran según el permiso:
+
+```blade
+{{-- Modules/Vacunacion/resources/views/menu.blade.php --}}
+@can('vacunaciones.crear')
+    <v-list-subheader>Vacunación</v-list-subheader>
+    <v-list-item prepend-icon="mdi-needle" title="Registrar vacuna" href="{{ route('vacunacion.create') }}"></v-list-item>
+@endcan
+```
+
+Ejemplo real: `Modules/Administracion/resources/views/menu.blade.php`.
+
+### Roles y permisos
+
+Roles: `administrador`, `veterinario` y `tutor` (enum `App\Enums\Rol`). La matriz de quién puede hacer qué está en `RolesYPermisosSeeder::MATRIZ`. Si tu módulo necesita un permiso nuevo, agregalo ahí y corré `php artisan db:seed --class=RolesYPermisosSeeder`.
+
+- En rutas: `->middleware('permission:vacunaciones.crear')` o `->middleware('role:veterinario')`.
+- En Blade: `@can('vacunaciones.crear') ... @endcan`.
+- En código: `$user->can('vacunaciones.crear')`, `$user->hasRole(Rol::Veterinario->value)`.
+
+Los permisos dicen qué acción puede hacer un rol. Las reglas sobre un registro concreto (que el tutor solo vea sus mascotas, que el veterinario esté habilitado) van en las policies del módulo.
+
+### Modelos
+
+Están todos en `app/Models`, con sus relaciones (`$mascota->raza->especie`, `$consulta->tratamientos`, `$veterinario->clinicasVigentes`, etc.). Antes de crear un modelo en un módulo, fijate si ya existe. Además respetan las reglas del esquema:
+
+- **Registro clínico** (`Consulta`, `Tratamiento`, `Vacunacion`, `Alerta`, `Adjunto`, `Anulacion`, `AccesoHistoria`, etc.): usan el trait `SoloInsercion`, así que `update()` y `delete()` lanzan una excepción. Para corregir se carga un registro nuevo.
+- **Datos maestros** (`User`, `Tutor`, `Veterinario`, `Clinica`, `Mascota`, etc.): usan `SinBorrado`. Se dan de baja con `activo`/`activa`.
+- **Concurrencia optimista** (`Tutor`, `Mascota`): para editar usá `$mascota->actualizarConVersion($datos, $versionQueSeEditó)`. Si otro usuario lo cambió mientras tanto, lanza `ConflictoDeVersionException` (vuelve al formulario con el error en `version`).
+- **Mascota**: el código `HCVU-XXXXXX` se genera solo al crearla, y la base abre su primera titularidad.
+- **Veterinario**: `estadoMatricula()` y `estaHabilitado()` usan las funciones de la base.
+- Las opciones válidas de los `CHECK` están como constantes: `Alerta::TIPOS`, `Mascota::SEXOS`, `Titularidad::MOTIVOS`, `Adjunto::TIPOS_PERMITIDOS`, etc. Sirven para validar con `Rule::in(...)`.
 
 ### Componentes Vue dentro de Blade
 
@@ -171,7 +221,8 @@ Dentro de un atributo sin `:` (por ejemplo `title="{{ $usuario->email }}"`) no h
 
 - Los triggers solo permiten `INSERT` en el registro clínico.
 - En los tests usar `RefreshDatabase`, no `DatabaseTruncation` (el trigger lo rechaza).
-- Los seeders solo insertan en las tablas clínicas.
+- Los seeders solo insertan en las tablas clínicas. Para cargar registros clínicos con fechas pasadas, el seeder corre `DB::statement("SET LOCAL hcvu.carga_historica = 'on'")` dentro de una transacción (ver `DatosDePruebaSeeder`).
+- En los tests, si necesitás catálogos y roles: `$this->seed(CatalogosSeeder::class)` y `$this->seed(RolesYPermisosSeeder::class)`; todo junto con datos de prueba: `$this->seed()`.
 - El alta de una consulta completa va dentro de `DB::transaction(...)`.
 
 ## Problemas comunes

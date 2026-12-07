@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\PortalTutor\Http\Controllers\PortalTutorController;
 
-Route::middleware(["auth"])->group(function () {
-    Route::resource('portaltutors', PortalTutorController::class)->names('portaltutor');
+/*
+| Rutas web del módulo PortalTutor. Todas piden sesión.
+| Para restringir por permiso: ->middleware('permission:nombre.permiso') (ver RolesYPermisosSeeder).
+*/
+
+Route::middleware(['auth'])->group(function () {
+    //
 });

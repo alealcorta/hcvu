@@ -3,7 +3,7 @@
     "alias": "historiaclinica",
     "description": "",
     "keywords": [],
-    "priority": 0,
+    "priority": 6,
     "providers": [
         "Modules\\HistoriaClinica\\Providers\\HistoriaClinicaServiceProvider"
     ],

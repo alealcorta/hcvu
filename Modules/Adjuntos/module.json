@@ -3,7 +3,7 @@
     "alias": "adjuntos",
     "description": "",
     "keywords": [],
-    "priority": 0,
+    "priority": 9,
     "providers": [
         "Modules\\Adjuntos\\Providers\\AdjuntosServiceProvider"
     ],

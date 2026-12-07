@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\TutoresMascotas\Http\Controllers\TutoresMascotasController;
 
-Route::middleware(["auth"])->group(function () {
-    Route::resource('tutoresmascotas', TutoresMascotasController::class)->names('tutoresmascotas');
+/*
+| Rutas web del módulo TutoresMascotas. Todas piden sesión.
+| Para restringir por permiso: ->middleware('permission:nombre.permiso') (ver RolesYPermisosSeeder).
+*/
+
+Route::middleware(['auth'])->group(function () {
+    //
 });

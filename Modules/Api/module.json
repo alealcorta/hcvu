@@ -3,7 +3,7 @@
     "alias": "api",
     "description": "",
     "keywords": [],
-    "priority": 0,
+    "priority": 11,
     "providers": [
         "Modules\\Api\\Providers\\ApiServiceProvider"
     ],

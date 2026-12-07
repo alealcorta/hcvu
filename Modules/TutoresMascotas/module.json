@@ -3,7 +3,7 @@
     "alias": "tutoresmascotas",
     "description": "",
     "keywords": [],
-    "priority": 0,
+    "priority": 3,
     "providers": [
         "Modules\\TutoresMascotas\\Providers\\TutoresMascotasServiceProvider"
     ],

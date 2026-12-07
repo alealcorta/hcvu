@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\HistoriaClinica\Http\Controllers\HistoriaClinicaController;
 
-Route::middleware(["auth"])->group(function () {
-    Route::resource('historiaclinicas', HistoriaClinicaController::class)->names('historiaclinica');
+/*
+| Rutas web del módulo HistoriaClinica. Todas piden sesión.
+| Para restringir por permiso: ->middleware('permission:nombre.permiso') (ver RolesYPermisosSeeder).
+*/
+
+Route::middleware(['auth'])->group(function () {
+    //
 });

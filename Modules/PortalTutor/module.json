@@ -3,7 +3,7 @@
     "alias": "portaltutor",
     "description": "",
     "keywords": [],
-    "priority": 0,
+    "priority": 10,
     "providers": [
         "Modules\\PortalTutor\\Providers\\PortalTutorServiceProvider"
     ],

@@ -1,8 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\Busqueda\Http\Controllers\BusquedaController;
 
-Route::middleware(["auth"])->group(function () {
-    Route::resource('busquedas', BusquedaController::class)->names('busqueda');
+/*
+| Rutas web del módulo Busqueda. Todas piden sesión.
+| Para restringir por permiso: ->middleware('permission:nombre.permiso') (ver RolesYPermisosSeeder).
+*/
+
+Route::middleware(['auth'])->group(function () {
+    //
 });
