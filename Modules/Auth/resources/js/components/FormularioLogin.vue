@@ -23,59 +23,55 @@ const error = (campo) => (Array.isArray(props.errores) ? [] : props.errores[camp
 </script>
 
 <template>
-    <v-card class="pa-4" elevation="2">
-        <v-card-item class="text-center">
-            <v-icon icon="mdi-paw" size="48" color="primary" class="mb-2"></v-icon>
-            <v-card-title class="text-h5">Ingresar a HCVU</v-card-title>
-            <v-card-subtitle>Historia Clínica Veterinaria Unificada</v-card-subtitle>
-        </v-card-item>
+    <div>
+        <h1 class="text-h4 font-weight-bold mb-2">Ingresar</h1>
+        <p class="text-body-1 text-medium-emphasis mb-8">Te damos la bienvenida. Ingresá con tu correo y tu contraseña.</p>
 
-        <v-card-text>
-            <v-alert v-if="estado" type="success" variant="tonal" class="mb-4" :text="estado"></v-alert>
+        <v-alert v-if="estado" type="success" variant="tonal" class="mb-6" :text="estado"></v-alert>
 
-            <form method="POST" :action="action" @submit="enviando = true">
-                <input type="hidden" name="_token" :value="csrf">
-                <input type="hidden" name="remember" :value="recordar ? 'on' : ''">
+        <form method="POST" :action="action" @submit="enviando = true">
+            <input type="hidden" name="_token" :value="csrf">
+            <input type="hidden" name="remember" :value="recordar ? 'on' : ''">
 
-                <v-text-field
-                    v-model="email"
-                    name="email"
-                    type="email"
-                    label="Correo electrónico"
-                    prepend-inner-icon="mdi-email-outline"
-                    autocomplete="username"
-                    autofocus
-                    required
-                    :error-messages="error('email')"
-                ></v-text-field>
+            <v-text-field
+                v-model="email"
+                name="email"
+                type="email"
+                label="Correo electrónico"
+                prepend-inner-icon="mdi-email-outline"
+                autocomplete="username"
+                autofocus
+                required
+                class="mb-2"
+                :error-messages="error('email')"
+            ></v-text-field>
 
-                <v-text-field
-                    v-model="password"
-                    name="password"
-                    :type="verPassword ? 'text' : 'password'"
-                    label="Contraseña"
-                    prepend-inner-icon="mdi-lock-outline"
-                    :append-inner-icon="verPassword ? 'mdi-eye-off' : 'mdi-eye'"
-                    @click:append-inner="verPassword = !verPassword"
-                    autocomplete="current-password"
-                    required
-                    :error-messages="error('password')"
-                ></v-text-field>
+            <v-text-field
+                v-model="password"
+                name="password"
+                :type="verPassword ? 'text' : 'password'"
+                label="Contraseña"
+                prepend-inner-icon="mdi-lock-outline"
+                :append-inner-icon="verPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+                @click:append-inner="verPassword = !verPassword"
+                autocomplete="current-password"
+                required
+                :error-messages="error('password')"
+            ></v-text-field>
 
-                <div class="d-flex align-center justify-space-between flex-wrap">
-                    <v-checkbox v-model="recordar" label="Mantener la sesión iniciada" density="compact" hide-details></v-checkbox>
-                    <a v-if="urlOlvide" :href="urlOlvide" class="text-body-2 text-primary">¿Olvidaste tu contraseña?</a>
-                </div>
+            <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-6">
+                <v-checkbox v-model="recordar" label="Recordarme" density="compact" hide-details class="flex-grow-0"></v-checkbox>
+                <a v-if="urlOlvide" :href="urlOlvide" class="text-body-2 text-primary font-weight-medium text-decoration-none">
+                    ¿Olvidaste tu contraseña?
+                </a>
+            </div>
 
-                <v-btn type="submit" color="primary" size="large" block class="mt-4" :loading="enviando">
-                    Ingresar
-                </v-btn>
-            </form>
-        </v-card-text>
+            <v-btn type="submit" color="primary" size="large" height="48" block :loading="enviando">Ingresar</v-btn>
+        </form>
 
-        <v-card-actions v-if="urlRegistro" class="justify-center">
-            <span class="text-body-2">¿No tenés cuenta?</span>
-            <v-btn :href="urlRegistro" variant="text" color="primary">Crear cuenta</v-btn>
-        </v-card-actions>
-    </v-card>
+        <p v-if="urlRegistro" class="text-body-2 text-center text-medium-emphasis mt-8">
+            ¿No tenés cuenta?
+            <a :href="urlRegistro" class="text-primary font-weight-semibold text-decoration-none">Crear cuenta</a>
+        </p>
+    </div>
 </template>

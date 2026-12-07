@@ -19,44 +19,32 @@ const error = (campo) => (Array.isArray(props.errores) ? [] : props.errores[camp
 </script>
 
 <template>
-    <v-card class="pa-4" elevation="2">
-        <v-card-item class="text-center">
-            <v-icon icon="mdi-lock-reset" size="48" color="primary" class="mb-2"></v-icon>
-            <v-card-title class="text-h5">Recuperar contraseña</v-card-title>
-        </v-card-item>
+    <div>
+        <v-btn :href="urlLogin" variant="text" color="primary" prepend-icon="mdi-arrow-left" class="mb-6 px-0">Volver a ingresar</v-btn>
 
-        <v-card-text>
-            <v-alert v-if="estado" type="success" variant="tonal" class="mb-4" :text="estado"></v-alert>
+        <h1 class="text-h4 font-weight-bold mb-2">Recuperar contraseña</h1>
+        <p class="text-body-1 text-medium-emphasis mb-8">
+            Ingresá el correo de tu cuenta y te enviamos un enlace para elegir una contraseña nueva.
+        </p>
 
-            <p v-else class="text-body-2 mb-4">
-                Ingresá el correo de tu cuenta y te enviamos un enlace para elegir una contraseña nueva.
-            </p>
+        <v-alert v-if="estado" type="success" variant="tonal" class="mb-6" :text="estado"></v-alert>
 
-            <form method="POST" :action="action" @submit="enviando = true">
-                <input type="hidden" name="_token" :value="csrf">
+        <form method="POST" :action="action" @submit="enviando = true">
+            <input type="hidden" name="_token" :value="csrf">
 
-                <v-text-field
-                    v-model="email"
-                    name="email"
-                    type="email"
-                    label="Correo electrónico"
-                    prepend-inner-icon="mdi-email-outline"
-                    autocomplete="username"
-                    autofocus
-                    required
-                    :error-messages="error('email')"
-                ></v-text-field>
+            <v-text-field
+                v-model="email"
+                name="email"
+                type="email"
+                label="Correo electrónico"
+                prepend-inner-icon="mdi-email-outline"
+                autocomplete="username"
+                autofocus
+                required
+                :error-messages="error('email')"
+            ></v-text-field>
 
-                <v-btn type="submit" color="primary" size="large" block class="mt-2" :loading="enviando">
-                    Enviar enlace
-                </v-btn>
-            </form>
-        </v-card-text>
-
-        <v-card-actions class="justify-center">
-            <v-btn :href="urlLogin" variant="text" color="primary" prepend-icon="mdi-arrow-left">
-                Volver a ingresar
-            </v-btn>
-        </v-card-actions>
-    </v-card>
+            <v-btn type="submit" color="primary" size="large" height="48" block class="mt-2" :loading="enviando">Enviar enlace</v-btn>
+        </form>
+    </div>
 </template>

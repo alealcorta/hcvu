@@ -23,73 +23,70 @@ const error = (campo) => (Array.isArray(props.errores) ? [] : props.errores[camp
 </script>
 
 <template>
-    <v-card class="pa-4" elevation="2">
-        <v-card-item class="text-center">
-            <v-icon icon="mdi-paw" size="48" color="primary" class="mb-2"></v-icon>
-            <v-card-title class="text-h5">Crear cuenta</v-card-title>
-            <v-card-subtitle>Historia Clínica Veterinaria Unificada</v-card-subtitle>
-        </v-card-item>
+    <div>
+        <h1 class="text-h4 font-weight-bold mb-2">Crear cuenta</h1>
+        <p class="text-body-1 text-medium-emphasis mb-8">Registrate para ver la historia clínica de tus mascotas.</p>
 
-        <v-card-text>
-            <form method="POST" :action="action" @submit="enviando = true">
-                <input type="hidden" name="_token" :value="csrf">
+        <form method="POST" :action="action" @submit="enviando = true">
+            <input type="hidden" name="_token" :value="csrf">
 
-                <v-text-field
-                    v-model="nombre"
-                    name="name"
-                    label="Nombre"
-                    prepend-inner-icon="mdi-account-outline"
-                    autocomplete="name"
-                    autofocus
-                    required
-                    :error-messages="error('name')"
-                ></v-text-field>
+            <v-text-field
+                v-model="nombre"
+                name="name"
+                label="Nombre"
+                prepend-inner-icon="mdi-account-outline"
+                autocomplete="name"
+                autofocus
+                required
+                class="mb-2"
+                :error-messages="error('name')"
+            ></v-text-field>
 
-                <v-text-field
-                    v-model="email"
-                    name="email"
-                    type="email"
-                    label="Correo electrónico"
-                    prepend-inner-icon="mdi-email-outline"
-                    autocomplete="username"
-                    required
-                    :error-messages="error('email')"
-                ></v-text-field>
+            <v-text-field
+                v-model="email"
+                name="email"
+                type="email"
+                label="Correo electrónico"
+                prepend-inner-icon="mdi-email-outline"
+                autocomplete="username"
+                required
+                class="mb-2"
+                :error-messages="error('email')"
+            ></v-text-field>
 
-                <v-text-field
-                    v-model="password"
-                    name="password"
-                    :type="verPassword ? 'text' : 'password'"
-                    label="Contraseña"
-                    prepend-inner-icon="mdi-lock-outline"
-                    :append-inner-icon="verPassword ? 'mdi-eye-off' : 'mdi-eye'"
-                    @click:append-inner="verPassword = !verPassword"
-                    autocomplete="new-password"
-                    hint="Mínimo 8 caracteres"
-                    required
-                    :error-messages="error('password')"
-                ></v-text-field>
+            <v-text-field
+                v-model="password"
+                name="password"
+                :type="verPassword ? 'text' : 'password'"
+                label="Contraseña"
+                prepend-inner-icon="mdi-lock-outline"
+                :append-inner-icon="verPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+                @click:append-inner="verPassword = !verPassword"
+                autocomplete="new-password"
+                hint="Mínimo 8 caracteres"
+                persistent-hint
+                required
+                class="mb-2"
+                :error-messages="error('password')"
+            ></v-text-field>
 
-                <v-text-field
-                    v-model="confirmacion"
-                    name="password_confirmation"
-                    :type="verPassword ? 'text' : 'password'"
-                    label="Repetir contraseña"
-                    prepend-inner-icon="mdi-lock-check-outline"
-                    autocomplete="new-password"
-                    required
-                    :error-messages="error('password_confirmation')"
-                ></v-text-field>
+            <v-text-field
+                v-model="confirmacion"
+                name="password_confirmation"
+                :type="verPassword ? 'text' : 'password'"
+                label="Repetir contraseña"
+                prepend-inner-icon="mdi-lock-check-outline"
+                autocomplete="new-password"
+                required
+                :error-messages="error('password_confirmation')"
+            ></v-text-field>
 
-                <v-btn type="submit" color="primary" size="large" block class="mt-4" :loading="enviando">
-                    Crear cuenta
-                </v-btn>
-            </form>
-        </v-card-text>
+            <v-btn type="submit" color="primary" size="large" height="48" block class="mt-4" :loading="enviando">Crear cuenta</v-btn>
+        </form>
 
-        <v-card-actions class="justify-center">
-            <span class="text-body-2">¿Ya tenés cuenta?</span>
-            <v-btn :href="urlLogin" variant="text" color="primary">Ingresar</v-btn>
-        </v-card-actions>
-    </v-card>
+        <p class="text-body-2 text-center text-medium-emphasis mt-8">
+            ¿Ya tenés cuenta?
+            <a :href="urlLogin" class="text-primary font-weight-semibold text-decoration-none">Ingresar</a>
+        </p>
+    </div>
 </template>
