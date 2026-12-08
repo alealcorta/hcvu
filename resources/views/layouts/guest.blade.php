@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('title')@yield('title') · @endif{{ config('app.name') }}</title>
+    @include('layouts.partials.cargando-estilos')
     @vite('resources/js/app.js')
 </head>
 <body>
 {{-- Layout para pantallas sin sesión (login, registro, recuperar contraseña): sin menú lateral --}}
-<div id="app">
+<div id="app" v-cloak>
     <v-app>
         <v-main>
             <v-row no-gutters class="pantalla-invitado">
@@ -71,5 +72,6 @@
         </v-main>
     </v-app>
 </div>
+@include('layouts.partials.cargando')
 </body>
 </html>
