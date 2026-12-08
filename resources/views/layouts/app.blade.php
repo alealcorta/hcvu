@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('title')@yield('title') · @endif{{ config('app.name') }}</title>
+    @include('layouts.partials.cargando-estilos')
     @vite('resources/js/app.js')
 </head>
 <body>
-<div id="app">
+<div id="app" v-cloak>
     <v-app>
         <v-navigation-drawer permanent>
             @include('layouts.menu')
@@ -38,5 +39,6 @@
         </v-main>
     </v-app>
 </div>
+@include('layouts.partials.cargando')
 </body>
 </html>
