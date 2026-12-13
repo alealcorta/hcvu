@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@hasSection('title')@yield('title') · @endif{{ config('app.name') }}</title>
+    @include('layouts.partials.iconos')
     @include('layouts.partials.cargando-estilos')
     @vite('resources/js/app.js')
 </head>
