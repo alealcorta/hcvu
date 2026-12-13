@@ -70,9 +70,10 @@ return [
              *   'api' => ['auth:sanctum'],
              */
             'middleware' => [
-                'api' => [],
+                // La documentación de la API solo se ve con sesión iniciada
+                'api' => ['web', 'auth'],
                 'asset' => [],
-                'docs' => [],
+                'docs' => ['web', 'auth'],
                 'oauth2_callback' => [],
             ],
 

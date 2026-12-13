@@ -183,7 +183,16 @@ Roles: `administrador`, `veterinario` y `tutor` (enum `App\Enums\Rol`). La matri
 - En Blade: `@can('vacunaciones.crear') ... @endcan`.
 - En código: `$user->can('vacunaciones.crear')`, `$user->hasRole(Rol::Veterinario->value)`.
 
-Los permisos dicen qué acción puede hacer un rol. Las reglas sobre un registro concreto (que el tutor solo vea sus mascotas, que el veterinario esté habilitado) van en las policies del módulo.
+Los permisos dicen qué acción puede hacer un rol. Las reglas sobre un registro concreto van en las policies de `app/Policies` (Laravel las encuentra solas por el nombre del modelo):
+
+- `MascotaPolicy`: el veterinario habilitado ve cualquier mascota; el tutor, solo las suyas; el administrador, ninguna. Acciones: `view`, `create`, `update`, `registrarFallecimiento`, `exportarPdf`, `verAccesos`.
+- `TutorPolicy`: el tutor ve y edita sus datos; el veterinario ve cualquier tutor y edita solo los que todavía no tienen cuenta.
+
+Se usan así: `$this->authorize('view', $mascota)` en el controlador, `@can('update', $mascota)` en Blade o `->can('view', 'mascota')` en la ruta.
+
+**Veterinario sin matrícula validada:** mientras su matrícula no esté validada (o si está suspendida, revocada o dado de baja), los permisos del rol veterinario no cuentan, en ningún lado. No hace falta chequearlo en cada módulo. Si también es tutor, conserva lo de tutor. En el inicio ve un aviso. Para preguntarlo: `$user->esVeterinarioHabilitado()`.
+
+**Rutas:** todas piden sesión. `tests/Feature/Base/ProteccionDeRutasTest.php` falla si aparece una ruta sin `auth` que no esté en su lista de públicas.
 
 ### Modelos
 

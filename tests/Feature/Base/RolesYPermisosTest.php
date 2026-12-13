@@ -43,11 +43,12 @@ class RolesYPermisosTest extends TestCase
 
     public function test_cada_rol_tiene_sus_permisos(): void
     {
-        $vet = $this->usuarioCon(Rol::Veterinario);
+        // Los permisos del rol (el usuario veterinario además necesita la matrícula validada: ver AutorizacionTest)
+        $veterinario = Role::findByName(Rol::Veterinario->value);
         $tutor = $this->usuarioCon(Rol::Tutor);
 
-        $this->assertTrue($vet->can('pacientes.buscar'));
-        $this->assertFalse($vet->can('clinicas.gestionar'));
+        $this->assertTrue($veterinario->hasPermissionTo('pacientes.buscar'));
+        $this->assertFalse($veterinario->hasPermissionTo('clinicas.gestionar'));
         $this->assertTrue($tutor->can('portal.ver'));
         $this->assertFalse($tutor->can('pacientes.buscar'));
     }
