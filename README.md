@@ -217,6 +217,17 @@ Hola, <span v-pre>{{ $usuario->name }}</span>
 
 Dentro de un atributo sin `:` (por ejemplo `title="{{ $usuario->email }}"`) no hace falta, porque Vue no interpreta las llaves ahí.
 
+### Ejemplo para copiar: ABM de provincias
+
+Para una pantalla de alta, edición y baja, partí del ABM de provincias (menú Administración → Provincias, con la cuenta `admin@hcvu.test`):
+
+- `Modules/Administracion/routes/web.php`: rutas con `Route::resource(...)->only([...])` y el permiso `catalogos.gestionar`.
+- `Modules/Administracion/app/Http/Controllers/ProvinciaController.php`: `index` arma la página; `store`, `update` y `destroy` responden JSON. Si la base no deja borrar (la provincia está en uso), devuelve 422 con un mensaje.
+- `Modules/Administracion/app/Http/Requests/GuardarProvinciaRequest.php`: validación con mensajes en castellano.
+- `Modules/Administracion/resources/views/provincias/index.blade.php`: le pasa al componente la lista inicial y la URL.
+- `Modules/Administracion/resources/js/components/AbmProvincias.vue`: `v-data-table` con buscador, `v-dialog` para alta/edición y otro para confirmar el borrado, errores de validación bajo cada campo y avisos con `v-snackbar`.
+- `Modules/Administracion/tests/Feature/ProvinciasTest.php`: tests de permisos, alta, edición y borrado.
+
 ## Reglas de la base de datos
 
 - Los triggers solo permiten `INSERT` en el registro clínico.
