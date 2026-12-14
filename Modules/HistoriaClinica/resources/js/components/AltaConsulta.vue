@@ -2,7 +2,8 @@
 // Alta de una consulta en la historia clínica de una mascota.
 //
 // - La vista Blade le pasa la mascota, las clínicas donde atiende el veterinario y la URL de alta (prop "url").
-// - Guardar: POST {url} → 201 con la consulta creada. El servidor la guarda en una transacción.
+// - Guardar: POST {url} → 201 con la consulta creada y "historia_url", adonde se vuelve (ahí se ve el aviso).
+//   El servidor la guarda en una transacción.
 // - 422 con "errors": validación, se muestra bajo cada campo.
 // - 422 con "message" y sin "errors": la base rechazó la carga (por ejemplo, el lugar de atención).
 // Una consulta guardada no se edita: si hay un error se carga una corrección.
@@ -13,6 +14,7 @@ const props = defineProps({
     url: { type: String, required: true },
     mascota: { type: Object, required: true },
     clinicas: { type: Array, default: () => [] },
+    historiaUrl: { type: String, required: true },
 });
 
 // "2026-12-14T10:30" en la hora local, para el campo datetime-local
@@ -60,11 +62,10 @@ async function guardar() {
     errorGeneral.value = '';
 
     try {
-        await axios.post(props.url, datos());
-        form.value = vacio();
-        avisar(`Consulta de ${props.mascota.nombre} registrada.`);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const { data } = await axios.post(props.url, datos());
+        window.location.href = data.historia_url;   // el botón sigue cargando hasta que cambia la página
     } catch (e) {
+        guardando.value = false;
         if (e.response?.status === 422 && e.response.data.errors) {
             errores.value = e.response.data.errors;
         } else if (e.response?.status === 422) {
@@ -74,8 +75,6 @@ async function guardar() {
         } else {
             avisar('No se pudo guardar. Probá de nuevo.', 'error');
         }
-    } finally {
-        guardando.value = false;
     }
 }
 
@@ -84,6 +83,8 @@ const error = (campo) => errores.value[campo] ?? [];
 
 <template>
     <div>
+        <v-btn :href="historiaUrl" variant="text" prepend-icon="mdi-arrow-left" class="mb-2 px-0">Volver a la historia</v-btn>
+
         <div class="mb-6">
             <h1 class="text-h5 font-weight-bold">Nueva consulta</h1>
             <p class="text-body-2 text-medium-emphasis">

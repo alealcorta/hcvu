@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Modules\HistoriaClinica\Http\Requests\RegistrarConsultaRequest;
+use Modules\HistoriaClinica\Services\ArmarHistoria;
 use Modules\HistoriaClinica\Services\RegistrarConsulta;
 
 /**
@@ -19,22 +20,12 @@ use Modules\HistoriaClinica\Services\RegistrarConsulta;
  */
 class ConsultaController extends Controller
 {
-    public function create(Request $request, Mascota $mascota): View
+    public function create(Request $request, Mascota $mascota, ArmarHistoria $historia): View
     {
         Gate::authorize('create', [Consulta::class, $mascota]);
 
-        $mascota->load('raza.especie', 'tutor');
-
         return view('historiaclinica::consultas.create', [
-            'mascota' => [
-                'id' => $mascota->id,
-                'codigo' => $mascota->codigo,
-                'nombre' => $mascota->nombre,
-                'especie' => $mascota->raza->especie->nombre,
-                'raza' => $mascota->raza->nombre,
-                'tutor' => $mascota->tutor?->nombre_completo,
-                'fallecida' => $mascota->estaFallecida(),
-            ],
+            'mascota' => $historia->resumen($mascota),
             'clinicas' => $request->user()->veterinario->lugaresDeAtencion()->get(['clinicas.id', 'clinicas.nombre'])
                 ->map->only('id', 'nombre')->values(),
         ]);
@@ -53,10 +44,14 @@ class ConsultaController extends Controller
             throw $e;
         }
 
+        // El componente vuelve a la historia y ahí se muestra el aviso
+        session()->flash('aviso', 'Consulta registrada.');
+
         return response()->json([
             'id' => $consulta->id,
             'fecha_atencion' => $consulta->fecha_atencion->toIso8601String(),
             'motivo' => $consulta->motivo,
+            'historia_url' => route('historiaclinica.historia', $mascota),
         ], 201);
     }
 
