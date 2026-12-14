@@ -1,17 +1,22 @@
 <script setup>
 // Historia clínica de una mascota en una línea de tiempo (v-timeline + v-card).
 //
-// Recibe los datos ya armados por el servidor (Modules/HistoriaClinica/app/Services/ArmarHistoria.php):
-// solo muestra, no pide nada. Por eso sirve también para el portal del tutor.
+// Recibe los datos ya armados por el servidor (Modules/HistoriaClinica/app/Services/ArmarHistoria.php).
+// Sirve también para el portal del tutor: ahí las entradas vienen sin acciones.
 // - "entradas": una por consulta, de la más reciente a la más vieja. Si fue corregida, muestra la
 //   última versión y las anteriores se ven aparte. Las anuladas se muestran solo si se pide.
 // - "urlNuevaConsulta": si viene, aparece el botón para cargar una consulta.
+// - "acciones" de cada entrada: URL para corregir (página del formulario) y para anular
+//   (POST { motivo, clinica_id } → 201 con "historia_url"; 422 con "errors" o "message"). null = no puede.
+// - "lugares": clínicas desde donde el veterinario puede anular (o particular).
 import { computed, ref } from 'vue';
+import axios from 'axios';
 
 const props = defineProps({
     mascota: { type: Object, required: true },
     entradas: { type: Array, default: () => [] },
     urlNuevaConsulta: { type: String, default: null },
+    lugares: { type: Array, default: () => [] },
     aviso: { type: String, default: null },
 });
 
@@ -23,6 +28,43 @@ const visibles = computed(() => props.entradas.filter((e) => verAnuladas.value |
 const abiertas = ref({});
 
 const avisoVisible = ref(Boolean(props.aviso));
+
+// Anulación
+const PARTICULAR = 'particular';   // v-select toma null como "sin elegir"
+const opcionesLugar = [...props.lugares.map((c) => ({ title: c.nombre, value: c.id })), { title: 'Atención particular', value: PARTICULAR }];
+const aAnular = ref(null);         // la entrada que se anula
+const anulacion = ref({ motivo: '', clinica_id: PARTICULAR });
+const erroresAnulacion = ref({});
+const errorAnulacion = ref('');
+const anulando = ref(false);
+
+function abrirAnulacion(entrada) {
+    aAnular.value = entrada;
+    anulacion.value = { motivo: '', clinica_id: props.lugares.length === 1 ? props.lugares[0].id : PARTICULAR };
+    erroresAnulacion.value = {};
+    errorAnulacion.value = '';
+}
+
+async function anular() {
+    anulando.value = true;
+    erroresAnulacion.value = {};
+    errorAnulacion.value = '';
+
+    try {
+        const { data } = await axios.post(aAnular.value.acciones.anular, {
+            motivo: anulacion.value.motivo,
+            clinica_id: anulacion.value.clinica_id === PARTICULAR ? null : anulacion.value.clinica_id,
+        });
+        window.location.href = data.historia_url;   // recarga la historia con el aviso
+    } catch (e) {
+        anulando.value = false;
+        if (e.response?.status === 422 && e.response.data.errors) {
+            erroresAnulacion.value = e.response.data.errors;
+        } else {
+            errorAnulacion.value = e.response?.data?.message ?? 'No se pudo anular. Probá de nuevo.';
+        }
+    }
+}
 
 const ESTADO_VACUNA = {
     corregida: { texto: 'Corregida', color: 'warning' },
@@ -178,9 +220,45 @@ const icono = (e) => (e.anulada ? 'mdi-cancel' : e.corregida ? 'mdi-pencil' : 'm
 
                         <div class="text-caption text-medium-emphasis mt-2">Cargada el {{ e.cargada }}</div>
                     </v-card-text>
+
+                    <v-card-actions v-if="e.acciones?.corregir || e.acciones?.anular" class="px-4 pt-0">
+                        <v-spacer></v-spacer>
+                        <v-btn v-if="e.acciones.corregir" :href="e.acciones.corregir" variant="text" size="small"
+                               prepend-icon="mdi-pencil-outline">Corregir</v-btn>
+                        <v-btn v-if="e.acciones.anular" variant="text" size="small" color="error"
+                               prepend-icon="mdi-cancel" @click="abrirAnulacion(e)">Anular</v-btn>
+                    </v-card-actions>
                 </v-card>
             </v-timeline-item>
         </v-timeline>
+
+        <!-- Anulación -->
+        <v-dialog :model-value="aAnular !== null" max-width="520" @update:model-value="aAnular = null">
+            <v-card v-if="aAnular" title="Anular consulta">
+                <form @submit.prevent="anular">
+                    <v-card-text>
+                        <p class="text-body-2 mb-4">
+                            Vas a anular la consulta del <strong>{{ aAnular.fecha }}</strong> ({{ aAnular.motivo }}).
+                            No se borra: queda en la historia marcada como anulada, con el motivo.
+                            <template v-if="aAnular.corregida"> Se anula con todas sus versiones.</template>
+                            Una consulta anulada no se puede corregir.
+                        </p>
+                        <v-alert v-if="errorAnulacion" type="error" variant="tonal" density="compact" class="mb-4">
+                            {{ errorAnulacion }}
+                        </v-alert>
+                        <v-text-field v-model="anulacion.motivo" label="Motivo de la anulación" maxlength="255" counter autofocus
+                                      :error-messages="erroresAnulacion.motivo ?? []"></v-text-field>
+                        <v-select v-model="anulacion.clinica_id" :items="opcionesLugar" label="Lugar desde donde anulás"
+                                  :error-messages="erroresAnulacion.clinica_id ?? []"></v-select>
+                    </v-card-text>
+                    <v-card-actions class="px-6 pb-4">
+                        <v-spacer></v-spacer>
+                        <v-btn variant="text" @click="aAnular = null">Cancelar</v-btn>
+                        <v-btn type="submit" color="error" variant="flat" :loading="anulando">Anular consulta</v-btn>
+                    </v-card-actions>
+                </form>
+            </v-card>
+        </v-dialog>
 
         <v-snackbar v-model="avisoVisible" color="success" timeout="4000">{{ aviso }}</v-snackbar>
     </div>

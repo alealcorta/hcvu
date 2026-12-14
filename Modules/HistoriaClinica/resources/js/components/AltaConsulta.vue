@@ -1,7 +1,9 @@
 <script setup>
-// Alta de una consulta en la historia clínica de una mascota.
+// Alta de una consulta en la historia clínica de una mascota, o corrección de una consulta.
 //
-// - La vista Blade le pasa la mascota, las clínicas donde atiende el veterinario y la URL de alta (prop "url").
+// - La vista Blade le pasa la mascota, las clínicas donde atiende el veterinario y la URL donde guardar (prop "url").
+// - Corrección: viene "corrige" con la versión que se corrige ({ id, fecha, datos }). El formulario arranca
+//   con sus datos y al guardar se carga una consulta nueva que la reemplaza; la anterior queda en la historia.
 // - Guardar: POST {url} → 201 con la consulta creada y "historia_url", adonde se vuelve (ahí se ve el aviso).
 //   El servidor la guarda en una transacción.
 // - 422 con "errors": validación, se muestra bajo cada campo.
@@ -15,6 +17,7 @@ const props = defineProps({
     mascota: { type: Object, required: true },
     clinicas: { type: Array, default: () => [] },
     historiaUrl: { type: String, required: true },
+    corrige: { type: Object, default: null },
 });
 
 // "2026-12-14T10:30" en la hora local, para el campo datetime-local
@@ -43,7 +46,16 @@ const vacio = () => ({
     indicaciones: '',
 });
 
-const form = ref(vacio());
+// Al corregir: los datos de la versión anterior (los null se muestran como campos vacíos)
+const inicial = () => {
+    if (!props.corrige) return vacio();
+    const datos = Object.fromEntries(Object.entries(props.corrige.datos).map(([k, v]) => [k, v ?? '']));
+    // Si ya no atiende en esa clínica, se propone el lugar como en un alta
+    if (!lugares.some((l) => l.value === datos.clinica_id)) datos.clinica_id = vacio().clinica_id;
+    return datos;
+};
+
+const form = ref(inicial());
 const errores = ref({});
 const errorGeneral = ref('');
 const guardando = ref(false);
@@ -71,7 +83,9 @@ async function guardar() {
         } else if (e.response?.status === 422) {
             errorGeneral.value = e.response.data.message;
         } else if (e.response?.status === 403) {
-            errorGeneral.value = 'No tenés permiso para cargar consultas en esta mascota.';
+            errorGeneral.value = props.corrige
+                ? 'No podés corregir esta consulta: solo la corrige quien la cargó, y si no fue anulada ni corregida antes.'
+                : 'No tenés permiso para cargar consultas en esta mascota.';
         } else {
             avisar('No se pudo guardar. Probá de nuevo.', 'error');
         }
@@ -86,12 +100,17 @@ const error = (campo) => errores.value[campo] ?? [];
         <v-btn :href="historiaUrl" variant="text" prepend-icon="mdi-arrow-left" class="mb-2 px-0">Volver a la historia</v-btn>
 
         <div class="mb-6">
-            <h1 class="text-h5 font-weight-bold">Nueva consulta</h1>
+            <h1 class="text-h5 font-weight-bold">{{ corrige ? `Corregir la consulta del ${corrige.fecha}` : 'Nueva consulta' }}</h1>
             <p class="text-body-2 text-medium-emphasis">
                 {{ mascota.nombre }} · {{ mascota.codigo }} · {{ mascota.especie }}, {{ mascota.raza }}
                 <template v-if="mascota.tutor"> · Tutor: {{ mascota.tutor }}</template>
             </p>
         </div>
+
+        <v-alert v-if="corrige" type="warning" variant="tonal" class="mb-4">
+            Se carga una versión nueva con todos los datos de la consulta. La versión anterior no se borra:
+            queda en la historia como versión anterior.
+        </v-alert>
 
         <v-alert v-if="mascota.fallecida" type="info" variant="tonal" class="mb-4">
             La mascota está registrada como fallecida: la fecha de atención no puede ser posterior al fallecimiento.
@@ -165,10 +184,11 @@ const error = (campo) => errores.value[campo] ?? [];
 
             <div class="d-flex align-center ga-4">
                 <p class="text-body-2 text-medium-emphasis flex-grow-1">
-                    Una vez guardada, la consulta no se edita: si hay un error se carga una corrección.
+                    Una vez guardada, la consulta no se edita: si hay un error se carga una corrección
+                    (hasta 7 días después de la atención) o se anula.
                 </p>
                 <v-btn type="submit" color="primary" variant="flat" size="large" prepend-icon="mdi-content-save-outline"
-                       :loading="guardando">Guardar consulta</v-btn>
+                       :loading="guardando">{{ corrige ? 'Guardar corrección' : 'Guardar consulta' }}</v-btn>
             </div>
         </form>
 

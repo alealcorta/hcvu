@@ -7,6 +7,7 @@ use App\Models\Alerta;
 use App\Models\Consulta;
 use App\Models\Mascota;
 use App\Models\Tratamiento;
+use App\Models\User;
 use App\Models\Vacunacion;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -19,13 +20,16 @@ use Illuminate\Support\Collection;
  * la última versión y guarda las anteriores en "versiones_anteriores". Los tratamientos, alertas,
  * vacunaciones y adjuntos de todas las versiones van en la entrada. Si la última versión está anulada,
  * la entrada sale con "anulada" (la vista decide si la muestra).
+ *
+ * Si se pasa el usuario, cada entrada trae en "acciones" las URL de corregir y anular que puede usar
+ * (null si no puede); sin usuario (por ejemplo, en el portal del tutor) no hay acciones.
  */
 class ArmarHistoria
 {
     private const ALERTAS = ['alergia' => 'Alergia', 'patologia_cronica' => 'Patología crónica'];
 
     /** @return list<array<string, mixed>> */
-    public function __invoke(Mascota $mascota): array
+    public function __invoke(Mascota $mascota, ?User $usuario = null): array
     {
         $consultas = $mascota->consultas()
             ->with([
@@ -41,7 +45,7 @@ class ArmarHistoria
 
         return $consultas
             ->whereNull('consulta_corregida_id')
-            ->map(fn (Consulta $original) => $this->entrada($this->cadena($original, $siguiente)))
+            ->map(fn (Consulta $original) => $this->entrada($mascota, $this->cadena($original, $siguiente), $usuario))
             ->sortByDesc('fecha_iso')
             ->values()
             ->all();
@@ -75,14 +79,23 @@ class ArmarHistoria
         return $cadena;
     }
 
-    private function entrada(Collection $cadena): array
+    private function entrada(Mascota $mascota, Collection $cadena, ?User $usuario): array
     {
         /** @var Consulta $vigente */
         $vigente = $cadena->last();
         $anulacion = $vigente->anulacion;
 
+        // Para la policy, sin volver a consultar la base: es la última versión de su cadena
+        $vigente->setRelation('mascota', $mascota)->setRelation('correccion', null);
+
         return [
             ...$this->datosDe($vigente),
+            'acciones' => [
+                'corregir' => $usuario?->can('corregir', $vigente)
+                    ? route('historiaclinica.consultas.corregir', [$mascota, $vigente]) : null,
+                'anular' => $usuario?->can('anular', $vigente)
+                    ? route('historiaclinica.consultas.anular', [$mascota, $vigente]) : null,
+            ],
             'corregida' => $cadena->count() > 1,
             'versiones_anteriores' => $cadena->slice(0, -1)->reverse()->map(fn (Consulta $c) => $this->datosDe($c))->values()->all(),
             'anulada' => $anulacion === null ? null : [

@@ -4,6 +4,7 @@ namespace Modules\HistoriaClinica\Http\Requests;
 
 use App\Models\Consulta;
 use App\Models\Mascota;
+use App\Policies\ConsultaPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,7 +15,7 @@ use Illuminate\Validation\Rule;
 class RegistrarConsultaRequest extends FormRequest
 {
     /** Días que puede pasar entre la atención y la carga (CHECK de consultas.fecha_atencion). */
-    public const DIAS_PARA_CARGAR = 7;
+    public const DIAS_PARA_CARGAR = ConsultaPolicy::DIAS_PARA_CARGAR;
 
     public function authorize(): bool
     {

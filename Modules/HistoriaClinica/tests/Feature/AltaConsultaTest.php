@@ -95,10 +95,10 @@ class AltaConsultaTest extends TestCase
         $luna = $this->luna();
 
         $respuesta = $this->comoLaura()->postJson($this->url($luna), $this->datos())
-            ->assertCreated()
-            ->assertJsonPath('motivo', 'Control de oído');
+            ->assertCreated();
 
         $consulta = Consulta::findOrFail($respuesta->json('id'));
+        $this->assertSame('Control de oído', $consulta->motivo);
         $this->assertSame($luna->id, $consulta->mascota_id);
         $this->assertSame(Veterinario::firstWhere('nombre', 'Laura')->id, $consulta->veterinario_id);
         $this->assertSame('Otitis externa.', $consulta->diagnostico);

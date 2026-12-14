@@ -24,7 +24,10 @@ class HistoriaController extends Controller
 
         return view('historiaclinica::historia.show', [
             'mascota' => $historia->resumen($mascota),
-            'entradas' => $historia($mascota),
+            'entradas' => $historia($mascota, $request->user()),
+            // Para elegir desde dónde se anula una consulta
+            'lugares' => $request->user()->veterinario?->lugaresDeAtencion()->get(['clinicas.id', 'clinicas.nombre'])
+                ->map->only('id', 'nombre')->values() ?? [],
             'urlNuevaConsulta' => $request->user()->can('create', [Consulta::class, $mascota])
                 ? route('historiaclinica.consultas.create', $mascota)
                 : null,
