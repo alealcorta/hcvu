@@ -79,6 +79,12 @@ class Veterinario extends Model
         return $this->clinicas()->wherePivotNull('hasta');
     }
 
+    /** Clínicas activas donde atiende hoy: las que puede elegir como lugar de atención (o particular). */
+    public function lugaresDeAtencion(): BelongsToMany
+    {
+        return $this->clinicasVigentes()->where('clinicas.activa', true)->orderBy('clinicas.nombre');
+    }
+
     public function consultas(): HasMany
     {
         return $this->hasMany(Consulta::class);
