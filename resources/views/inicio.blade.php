@@ -3,6 +3,20 @@
 @section('title', 'Inicio')
 
 @section('content')
+    @if ($usuario->hasRole(\App\Enums\Rol::Veterinario->value) && ! $usuario->esVeterinarioHabilitado())
+        @php
+            $motivo = match ($usuario->veterinario?->estadoMatricula()) {
+                'suspendido' => 'Tu matrícula está suspendida.',
+                'revocado' => 'Tu matrícula fue revocada.',
+                'validado' => 'Tu perfil de veterinario está dado de baja.',
+                default => 'Tu matrícula está pendiente de validación.',
+            };
+        @endphp
+        <v-alert type="warning" variant="tonal" class="mb-4" title="Todavía no podés operar como veterinario">
+            {{ $motivo }} Hasta que el administrador te habilite no vas a poder buscar pacientes ni cargar la historia clínica.
+        </v-alert>
+    @endif
+
     <v-card class="pa-2" elevation="1">
         <v-card-item>
             <template v-slot:prepend>

@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+            // La API responde JSON; la documentación (api/documentation) es una página y sin sesión va al login
+            fn (Request $request) => ($request->is('api/*') && ! $request->is('api/documentation')) || $request->expectsJson(),
         );
     })->create();
