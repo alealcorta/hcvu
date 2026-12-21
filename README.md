@@ -187,6 +187,7 @@ Los permisos dicen qué acción puede hacer un rol. Las reglas sobre un registro
 
 - `MascotaPolicy`: el veterinario habilitado ve cualquier mascota; el tutor, solo las suyas; el administrador, ninguna. Acciones: `view`, `create`, `update`, `registrarFallecimiento`, `exportarPdf`, `verAccesos`.
 - `TutorPolicy`: el tutor ve y edita sus datos; el veterinario ve cualquier tutor y edita solo los que todavía no tienen cuenta.
+- `ConsultaPolicy`: carga consultas el veterinario habilitado, en mascotas que no estén dadas de baja (`Gate::authorize('create', [Consulta::class, $mascota])`). `corregir` y `anular`: solo quien la cargó, sobre la última versión y si no está anulada; corregir, además, hasta 7 días después de la atención.
 
 Se usan así: `$this->authorize('view', $mascota)` en el controlador, `@can('update', $mascota)` en Blade o `->can('view', 'mascota')` en la ruta.
 
