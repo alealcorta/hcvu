@@ -3,6 +3,7 @@
 namespace Modules\HistoriaClinica\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccesoHistoria;
 use App\Models\Anulacion;
 use App\Models\Consulta;
 use App\Models\Mascota;
@@ -14,6 +15,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Modules\Accesos\Events\AccesoAHistoria;
 use Modules\HistoriaClinica\Http\Requests\AnularConsultaRequest;
 use Modules\HistoriaClinica\Http\Requests\CorregirConsultaRequest;
 use Modules\HistoriaClinica\Http\Requests\RegistrarConsultaRequest;
@@ -51,6 +53,9 @@ class ConsultaController extends Controller
     public function corregir(Request $request, Mascota $mascota, Consulta $consulta, ArmarHistoria $historia): View
     {
         Gate::authorize('corregir', $consulta);
+
+        // La pantalla muestra los datos clínicos de la consulta: cuenta como acceso a la historia
+        AccesoAHistoria::dispatch($request->user(), $mascota, AccesoHistoria::ACCION_VER_FICHA);
 
         return view('historiaclinica::consultas.create', [
             'mascota' => $historia->resumen($mascota),

@@ -3,11 +3,13 @@
 namespace Modules\HistoriaClinica\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccesoHistoria;
 use App\Models\Consulta;
 use App\Models\Mascota;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Modules\Accesos\Events\AccesoAHistoria;
 use Modules\HistoriaClinica\Services\ArmarHistoria;
 
 /**
@@ -21,6 +23,9 @@ class HistoriaController extends Controller
     public function show(Request $request, Mascota $mascota, ArmarHistoria $historia): View
     {
         Gate::authorize('view', $mascota);
+
+        // Después de autorizar: un acceso rechazado no se registra (módulo 5)
+        AccesoAHistoria::dispatch($request->user(), $mascota, AccesoHistoria::ACCION_VER_FICHA);
 
         return view('historiaclinica::historia.show', [
             'mascota' => $historia->resumen($mascota),
