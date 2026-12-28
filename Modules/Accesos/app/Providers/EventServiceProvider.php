@@ -3,6 +3,8 @@
 namespace Modules\Accesos\Providers;
 
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as ServiceProvider;
+use Modules\Accesos\Events\AccesoAHistoria;
+use Modules\Accesos\Listeners\RegistrarAcceso;
 
 class EventServiceProvider extends ServiceProvider
 {
@@ -15,7 +17,9 @@ class EventServiceProvider extends ServiceProvider
      *
      * @var array<string, array<int, string>>
      */
-    protected $listen = [];
+    protected $listen = [
+        AccesoAHistoria::class => [RegistrarAcceso::class],
+    ];
 
     /**
      * Keep Laravel's email verification listener from being registered once more for this module.

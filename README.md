@@ -238,6 +238,40 @@ Para una pantalla de alta, edición y baja, partí del ABM de provincias (menú 
 - `Modules/Administracion/resources/js/components/AbmProvincias.vue`: `v-data-table` con buscador, `v-dialog` para alta/edición y otro para confirmar el borrado, errores de validación bajo cada campo y avisos con `v-snackbar`.
 - `Modules/Administracion/tests/Feature/ProvinciasTest.php`: tests de permisos, alta, edición y borrado.
 
+### Registro de accesos a la historia
+
+Cada vez que un veterinario abre la historia, descarga el PDF o descarga un adjunto, queda registrado en `accesos_historia` (regla 13 de la entrega). Si tu pantalla o descarga muestra datos de la historia, disparás el evento **después de autorizar**, así un acceso rechazado no se registra:
+
+```php
+use App\Models\AccesoHistoria;
+use Modules\Accesos\Events\AccesoAHistoria;
+
+Gate::authorize('view', $mascota);
+AccesoAHistoria::dispatch($request->user(), $mascota, AccesoHistoria::ACCION_VER_FICHA);
+
+// Para una descarga de adjunto, pasá también el adjunto:
+AccesoAHistoria::dispatch($request->user(), $mascota, AccesoHistoria::ACCION_DESCARGAR_ADJUNTO, $adjunto);
+```
+
+El listener `Modules\Accesos\Listeners\RegistrarAcceso` hace el resto:
+
+- **Solo registra a veterinarios.** Las pantallas del portal del tutor **no** disparan el evento: el tutor que mira su mascota no se registra, aunque también sea veterinario.
+- **Lugar de atención:** lo toma de la sesión (`lugar_atencion_id`, lo guarda la búsqueda del módulo 4), solo si el veterinario atiende en esa clínica. Si no hay sesión (API con token) o no eligió ninguna, queda vacío y el listado muestra "Sin clínica indicada". Hasta que esté el módulo 4, todos los accesos se guardan sin clínica: es lo esperado.
+- **Es sincrónico:** si el acceso no se puede guardar, la pantalla no se muestra.
+
+Ya lo disparan la historia (`HistoriaController@show`) y la corrección de consultas (`ConsultaController@corregir`). Para mostrar el listado (portal del tutor):
+
+```php
+// Controlador
+'accesos' => app(\Modules\Accesos\Services\ListarAccesos::class)($mascota),
+```
+
+```blade
+<listado-accesos :accesos='@json($accesos)'></listado-accesos>
+```
+
+El listado no incluye la IP.
+
 ## Reglas de la base de datos
 
 - Los triggers solo permiten `INSERT` en el registro clínico.
